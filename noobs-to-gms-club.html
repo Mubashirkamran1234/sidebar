@@ -3,28 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Newest Members - Chess.com Sidebar</title>
+<title>Newest Members Widget</title>
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <style>
   /* 
      Fixing the white background: 
      We set background to transparent on html and body.
   */
-  html, body { 
-    width: 100%; 
-    margin: 0; 
-    padding: 0; 
-   backdrop-filter: blur(10px); background: rgba(15,25,15,0.45); border-radius: 32px; border: 1px solid rgba(100,140,80,0.18); 
-    overflow: hidden; /* Prevent body scroll, use container scroll instead */
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+html{
+    backdrop-filter: blur(10px); background:#1b3a26; border-radius: 28px;  padding: 0rem;
+}
+body{
+   background: transparent;  border-radius: 28px; padding: 10px;   margin:0px; 
+}
 
   :root {
     --bg-dark: #0a0e12;
-    --gold-accent: #c5a059;
-    --gold-bright: #e2c08d;
-    --green-dark: #1b3a26;
+    --gold-accent: #1b3a26;
+    --gold-bright: #1b3a26;
+    --green-dark: #c0a050;
     --green-border: #2a5238;
   }
 
@@ -35,17 +35,15 @@
        Using 100% instead of 100vw to fit perfectly inside the iframe container.
        Removed margin auto and added a small padding.
     */
-    width: 100%; 
-    padding: 10px;
-  
+    background-color:transparent;
+
     border-radius: 20px;
-    border: 1px solid #3a5a3a; 
-    box-shadow: 0 6px 25px rgba(0,0,0,0.6);
     position: relative;
   }
 
   .sb-header {
-    background: var(--gold-accent);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.6);
+    background: #e2c08d;
     color: #1a1a1a;
     font-family: 'Courier Prime', monospace;
     font-size: 16px;
@@ -64,7 +62,6 @@
     display: flex; flex-direction: column; gap: 10px;
     max-height: 250px; /* Adjust height as needed */
     overflow-y: auto;
-    padding-right: 4px;
   }
   
   /* Hide scrollbar but keep functionality for a cleaner look if desired, 
@@ -85,7 +82,7 @@
   .member-item:hover { 
     transform: translateY(-1px); 
     border-color: var(--gold-accent);
-    background: #244a32;
+    background: #e2c08d;
   }
 
   .member-item::before {
@@ -122,12 +119,13 @@
   .footer { 
     text-align: center; margin-top: 15px; 
     font-size: 11px; font-weight: 700; 
-    color: var(--gold-accent); opacity: 0.5;
+    color: #e2c08d; opacity: 0.5;
     text-transform: uppercase; letter-spacing: 1px;
   }
 </style>
 </head>
 <body>
+
 
 <div class="sb">
   <div class="sb-header">NEWEST MEMBERS</div>
