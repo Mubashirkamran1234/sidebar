@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newest Members - Chess.com Sidebar</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* 
+     Fixing the white background: 
+     We set background to transparent on html and body.
+  */
+  html, body { 
+    width: 100%; 
+    margin: 0; 
+    padding: 0; 
+   backdrop-filter: blur(10px); background: rgba(15,25,15,0.45); border-radius: 32px; border: 1px solid rgba(100,140,80,0.18); 
+    overflow: hidden; /* Prevent body scroll, use container scroll instead */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-dark: #0a0e12;
+    --gold-accent: #c5a059;
+    --gold-bright: #e2c08d;
+    --green-dark: #1b3a26;
+    --green-border: #2a5238;
+  }
+
+  .sb {
+    font-family: 'Nunito', sans-serif;
+    /* 
+       Width optimization: 
+       Using 100% instead of 100vw to fit perfectly inside the iframe container.
+       Removed margin auto and added a small padding.
+    */
+    width: 100%; 
+    padding: 10px;
+  
+    border-radius: 20px;
+    border: 1px solid #3a5a3a; 
+    box-shadow: 0 6px 25px rgba(0,0,0,0.6);
+    position: relative;
+  }
+
+  .sb-header {
+    background: var(--gold-accent);
+    color: #1a1a1a;
+    font-family: 'Courier Prime', monospace;
+    font-size: 16px;
+    font-weight: 900;
+    text-align: center;
+    padding: 12px;
+    border-radius: 50px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .inner { width: 100%; }
+
+  .members-list {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 250px; /* Adjust height as needed */
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  
+  /* Hide scrollbar but keep functionality for a cleaner look if desired, 
+     or style it to match. Here we style it. */
+  .members-list::-webkit-scrollbar { width: 4px; }
+  .members-list::-webkit-scrollbar-track { background: transparent; }
+  .members-list::-webkit-scrollbar-thumb { background: var(--gold-accent); border-radius: 10px; }
+
+  .member-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 14px; 
+    background: var(--green-dark); 
+    border: 1px solid var(--green-border);
+    text-decoration: none; 
+    transition: all .2s ease;
+  }
+  
+  .member-item:hover { 
+    transform: translateY(-1px); 
+    border-color: var(--gold-accent);
+    background: #244a32;
+  }
+
+  .member-item::before {
+    content: "→";
+    color: var(--gold-bright);
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 2px;
+  }
+
+  .member-avatar { 
+    width: 28px; height: 28px; border-radius: 50%; 
+    border: 1px solid var(--gold-accent); 
+    object-fit: cover; flex-shrink: 0; 
+  }
+
+  .member-info { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow: hidden; }
+  
+  .member-name { 
+    font-size: 13px; font-weight: 700; 
+    color: var(--gold-bright); 
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
+  }
+  
+  .member-meta { 
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 1px; font-size: 10px; font-weight: 600; 
+    color: rgba(226, 192, 141, 0.7); 
+  }
+  
+  .member-rating { color: var(--gold-accent); }
+  .member-joined { color: var(--gold-accent); opacity: 0.8; }
+
+  .footer { 
+    text-align: center; margin-top: 15px; 
+    font-size: 11px; font-weight: 700; 
+    color: var(--gold-accent); opacity: 0.5;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sb">
+  <div class="sb-header">NEWEST MEMBERS</div>
+
+  <div class="inner">
+    <div class="members-list" id="membersList">
+      <!-- Loading State -->
+      <div style="text-align:center; padding: 20px; color: var(--gold-accent); font-size: 12px;">
+        Loading Army...
+      </div>
+    </div>
+
+    <div class="footer">Noobs To GMs Club</div>
+  </div>
+</div>
+
+<script>
+  let newestCache = [];
+
+  function timeAgo(timestamp) {
+    const diffSeconds = Math.floor((Date.now() - (timestamp * 1000)) / 1000);
+    if (diffSeconds < 60) return 'now';
+    const minutes = Math.floor(diffSeconds / 60);
+    if (minutes < 60) return `${minutes}m`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h`;
+    const days = Math.floor(hours / 24);
+    return `${days}d`;
+  }
+
+  async function loadNewest() {
+    try {
+      const r = await fetch("https://api.chess.com/pub/club/noobs-to-gms-club/members");
+      const d = await r.json();
+      const members = [...(d.weekly || []), ...(d.monthly || [])];
+      members.sort((a, b) => b.joined - a.joined);
+      
+      // Fetch more to allow scrolling
+      const top10 = members.slice(0, 10); 
+      
+      const promises = top10.map(async (m) => {
+        try {
+          const [pj, stats] = await Promise.all([
+            fetch("https://api.chess.com/pub/player/" + m.username).then(r => r.json()),
+            fetch("https://api.chess.com/pub/player/" + m.username + "/stats").then(r => r.json())
+          ]);
+          const ratings = [
+            { type: "Rapid", value: stats.chess_rapid?.last?.rating },
+            { type: "Blitz", value: stats.chess_blitz?.last?.rating },
+            { type: "Bullet", value: stats.chess_bullet?.last?.rating }
+          ].filter(x => x.value);
+          const best = ratings.length ? ratings.sort((a, b) => b.value - a.value)[0] : { type: "—", value: "—" };
+          return {
+            username: m.username,
+            avatar: pj.avatar || "https://taki2023.github.io/taki/default-pawn.png",
+            rating: best.value,
+            joined: m.joined
+          };
+        } catch (e) {
+          return { username: m.username, avatar: "https://taki2023.github.io/taki/default-pawn.png", rating: "—", joined: m.joined };
+        }
+      });
+      newestCache = await Promise.all(promises);
+      renderMembers();
+    } catch (err) {
+      document.getElementById("membersList").innerHTML = '<div style="text-align:center;color:var(--gold-accent);padding:20px;">Error loading...</div>';
+    }
+  }
+
+  function renderMembers() {
+    const box = document.getElementById("membersList");
+    box.innerHTML = newestCache.map(m => `
+      <a class="member-item" href="https://www.chess.com/member/${m.username}" target="_blank">
+        <img class="member-avatar" src="${m.avatar}">
+        <div class="member-info">
+          <div class="member-name">${m.username}</div>
+          <div class="member-meta">
+            <span class="member-rating">★ ${m.rating}</span>
+            <span class="member-joined">⏱ ${timeAgo(m.joined)}</span>
+          </div>
+        </div>
+      </a>
+    `).join("");
+  }
+
+  window.addEventListener("DOMContentLoaded", loadNewest);
+</script>
+
+</body>
+</html>
